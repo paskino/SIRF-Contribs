@@ -13,6 +13,8 @@ COPY --chown=jovyan:users mr_recon.sh /home/jovyan/recon_scripts/
 COPY --chown=jovyan:users stgeorges_pipeline.py /home/jovyan/recon_scripts/
 COPY --chown=jovyan:users stgeorges_utils.py /home/jovyan/recon_scripts/
 COPY --chown=jovyan:users load-undersample.py /home/jovyan/recon_scripts/
+COPY --chown=jovyan:users SIRFWavelets.py /home/jovyan/recon_scripts/
+
 RUN chmod +x /home/jovyan/recon_scripts/mr_recon.sh
 
 FROM base AS exec
