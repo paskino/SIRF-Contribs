@@ -56,10 +56,15 @@ command = "siemens_to_ismrmrd"
 
 # input_files = ["/home/jovyan/work/person2/person2/meas_MID00595_FID133061_pd_tse_fs_cor_uflex_no_spine.dat",
 #                "/home/jovyan/work/person2/person2/meas_MID00598_FID133064_pd_tse_fs_cor_uflex_no_spine.dat"]
-
-input_files = glob.glob("/input/*.dat")
+fpath_input = os.path.abspath("/input")
+assert os.access(fpath_input, os.R_OK), (
+        f"You don't have read permission in {fpath_input}"
+    )
+input_files = glob.glob("*.dat", root_dir=fpath_input,recursive=True)
 if len(input_files) == 0:
-    exit(1, "No input file found.")
+    logger.error("No input files found in /input/ directory.")
+    logger.error(f"{os.listdir(fpath_input)}")
+    exit(1)
 # if len(input_files) > 1:
 #     exit(2, "More than one input file found.")
 
@@ -69,7 +74,15 @@ proc_dir = tempfile.mkdtemp(prefix="stgeorges_proc_")
 output_files = []
 for fname in input_files:
     logger.info(f"Processing file {fname}...")
-    file_in = fname
+    full_path = os.path.join(fpath_input, fname)
+    if not os.path.exists(full_path):
+        logger.error(f"File {full_path} does not exist")
+        exit(1)
+    if not os.access(full_path, os.R_OK):
+        logger.error(f"You don't have read permission on {full_path}")
+        exit(1)
+
+    file_in = full_path
     file_out = os.path.join(proc_dir, os.path.basename(file_in).replace(".dat", ".h5"))
     if os.path.exists(file_out):
         logger.warning(f"Output file {file_out} already exists. Removing it.")
@@ -188,12 +201,13 @@ if os.path.exists(proc_dir):
 
 #%%
 # DATA is not normalised. Print the sum of the absolute values of the data for each dataset to check the scale
-sum_ai = np.sqrt(np.sum(np.abs(am['ai']['data'].asarray().ravel())))
-sum_us = np.sqrt(np.sum(np.abs(am['us']['data'].asarray().ravel())))
-sum_fs = np.sqrt(np.sum(np.abs(am['fs']['data'].asarray().ravel())))
-logger.info(f"Sum of AI data: {sum_ai}")
-logger.info(f"Sum of Undersampled data: {sum_us}")
-logger.info(f"Sum of Fully Sampled data: {sum_fs}")
+
+# sum_ai = np.sqrt(np.sum(np.abs(am['ai']['data'].asarray().ravel())))
+# sum_us = np.sqrt(np.sum(np.abs(am['us']['data'].asarray().ravel())))
+# sum_fs = np.sqrt(np.sum(np.abs(am['fs']['data'].asarray().ravel())))
+# logger.info(f"Sum of AI data: {sum_ai}")
+# logger.info(f"Sum of Undersampled data: {sum_us}")
+# logger.info(f"Sum of Fully Sampled data: {sum_fs}")
 
 #%%
 from cil.optimisation.utilities.callbacks import Callback, ProgressCallback
@@ -239,17 +253,23 @@ class LogAll(Callback):
 # leading to a complete different scale of the reconstructed image and 
 # reconstruction parameter
 
-# TV
-am['fs']['alpha'] = 8.5e-06
-am['ai']['alpha'] = 3e-1
-am['us']['alpha'] = 8.5e-6
+if 'fs' in am.keys():
+    # TV
+    am['fs']['alpha'] = 8.5e-06
+    # Wavelet sparsity regularisation
+    am['fs']['alpha'] = 8.5e-06
+if 'ai' in am.keys():
+    # TV
+    am['ai']['alpha'] = 3e-1
+    # Wavelet
+    am['ai']['alpha'] = 7e-1
 
-# Wavelet sparsity regularisation
-am['fs']['alpha'] = 8.5e-06
-am['ai']['alpha'] = 7e-1
-am['us']['alpha'] = 3e-6
-am['us']['alpha'] = 1e-6 # db2
+if 'us' in am.keys():
+    am['us']['alpha'] = 3e-6
+    am['us']['alpha'] = 1e-6 # db2
 wname = "db2"
+
+
 
 #%%
 # Define our objective/loss function as least squares between Ex and y
