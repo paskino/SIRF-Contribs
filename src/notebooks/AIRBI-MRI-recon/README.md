@@ -33,3 +33,7 @@ With VSCode install:
 - Remote - SSH (optional)
 
 Start the image with `./compose.sh jupyter` and then attach to the running container.
+
+## XNAT
+
+Install `xnat4tests` python packagage in a python environment. Follow [this](https://github.com/SyneRBI/XNAT-SIRF/blob/xnat-sirf-stgeorge/walkthrough.ipynb) docs.
