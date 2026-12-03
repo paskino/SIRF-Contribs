@@ -107,8 +107,9 @@ for fname in input_files:
 # store all data in a dictionary
 am = {}
 #%%
-nits = 100
-ckhs = 1
+nits = int(os.environ.get("NITS", 0))
+ckhs = int(os.environ.get("CKHS", 1))
+
 dpars = (nits, ckhs)
 for f in output_files:
     logger.info(f"Processing {os.path.basename(f)}")
@@ -263,17 +264,20 @@ if 'ai' in am.keys():
     am['ai']['alpha'] = 3e-1
     # Wavelet
     am['ai']['alpha'] = 7e-1
-
+    am['ai']['alpha'] = float(os.environ.get("ALPHA", 7e-1))
 if 'us' in am.keys():
     am['us']['alpha'] = 3e-6
     am['us']['alpha'] = 1e-6 # db2
-wname = "db2"
+    am['us']['alpha'] = float(os.environ.get("ALPHA", 1e-6))
+        
+# wname = "db2"
+wname = os.environ.get("WNAME", "db2")
 
 
 
 #%%
 # Define our objective/loss function as least squares between Ex and y
-num_iterations = 100
+num_iterations = int(os.environ.get("NUM_ITERATIONS", 100))
 start_new = True
 from SIRFWavelets import FunctionOfAbs, SIRFWaveletOperator
 
