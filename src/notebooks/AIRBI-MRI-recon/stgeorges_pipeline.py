@@ -136,9 +136,11 @@ for f in output_files:
         # store the reconstruction
         am[which]['recon'] = recon.get_output()
         import uuid
-        unique_id = uuid.uuid4().hex  # Generates a random 32-character string
+        import datetime
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        unique_id = f"{timestamp}_{uuid.uuid4().hex[:8]}"
         prefix = f"recon_{unique_id}"
-        unique_dir = os.path.join('/output/nii', prefix)
+        unique_dir = os.path.join('/output/sirf', prefix)
         os.makedirs(unique_dir, exist_ok=True)
         save_ImageData_as_nii(am[which]['recon'], output_dir=unique_dir)
         #####################################################################################
@@ -327,7 +329,9 @@ for k,v in am.items():
 
     # SAVE reconstruction to file
     import uuid
-    unique_id = uuid.uuid4().hex  # Generates a random 32-character string
+    import datetime
+    timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+    unique_id = f"{timestamp}_{uuid.uuid4().hex[:8]}"
     prefix = f"recon_{unique_id}"
     unique_dir = os.path.join('/output/nii', prefix)
     os.makedirs(unique_dir, exist_ok=True)
